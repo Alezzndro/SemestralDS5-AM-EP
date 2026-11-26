@@ -1,0 +1,36 @@
+[
+  {
+    "id": "4080c43ad4a6ce947c3cd0f7",
+    "title": "¿Cómo mejorar el rendimiento de una PC para juegos?",
+    "content": "Hola, estoy buscando formas de mejorar el rendimiento de mi PC cuando juego. A veces los juegos se ven lentos, especialmente cuando hay muchas cosas en pantalla. ¿Qué debería revisar primero: la configuración gráfica, la memoria RAM o la tarjeta de video? Me gustaría conocer sus recomendaciones antes de cambiar algún componente.",
+    "authorId": "28a41936c5a19695cd63dfbc",
+    "author": "CamilaR",
+    "categoryId": "gaming",
+    "category": "Gaming",
+    "createdAt": "2026-11-26T14:48:30.540Z",
+    "updatedAt": null,
+    "comments": [
+      {
+        "id": "1c74ff8f6cd2505519224e5e",
+        "authorId": "6107f09177a3a037205e222d",
+        "author": "MateoG",
+        "content": "Yo empezaría revisando la configuración gráfica del juego y cerrando los programas que no estés usando. También conviene comprobar que los controladores de la tarjeta de video estén actualizados.",
+        "createdAt": "2026-11-26T14:48:59.571Z"
+      },
+      {
+        "id": "a7ffce0828f15d063d5617b5",
+        "authorId": "28a41936c5a19695cd63dfbc",
+        "author": "CamilaR",
+        "content": "Gracias por la recomendación. Voy a probar bajando un poco la calidad gráfica y revisar los controladores antes de comprar una tarjeta nueva.",
+        "createdAt": "2026-11-26T14:49:14.710Z"
+      },
+      {
+        "id": "1d1c083371f3fca6674922ff",
+        "authorId": null,
+        "author": "Invitado",
+        "content": "¿Ya probaste apagar y volver a encender la PC? Si no funciona, capaz que los FPS también están en modo ahorro de energía 😄",
+        "createdAt": "2026-11-26T14:49:47.960Z"
+      }
+    ]
+  }
+]

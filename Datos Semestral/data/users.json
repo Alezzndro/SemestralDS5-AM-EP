@@ -1,0 +1,18 @@
+[
+  {
+    "id": "28a41936c5a19695cd63dfbc",
+    "username": "CamilaR",
+    "email": "camila.rojas@example.com",
+    "password": "12345678",
+    "biography": "",
+    "createdAt": "2026-11-26T14:48:07.687Z"
+  },
+  {
+    "id": "6107f09177a3a037205e222d",
+    "username": "MateoG",
+    "email": "mateo.garcia@example.com",
+    "password": "12345678",
+    "biography": "",
+    "createdAt": "2026-11-26T14:48:50.285Z"
+  }
+]

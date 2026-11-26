@@ -1,0 +1,17 @@
+[
+  {
+    "id": "hardware",
+    "name": "Hardware",
+    "description": "Componentes, periféricos, mantenimiento y armado de equipos."
+  },
+  {
+    "id": "software",
+    "name": "Software",
+    "description": "Sistemas operativos, herramientas, privacidad y productividad."
+  },
+  {
+    "id": "gaming",
+    "name": "Gaming",
+    "description": "Juegos, configuraciones, rendimiento y experiencias para jugar."
+  }
+]
