@@ -12,4 +12,6 @@ El permiso del navegador permite que el sitio escriba los JSON directamente. La 
 
 Desde una publicación puedes abrir el perfil de su autor. El enlace **Mi perfil** aparece al iniciar sesión. Los comentarios se pueden publicar con o sin sesión; ambos tipos quedan guardados dentro de la publicación correspondiente en `data/posts.json`.
 
+El perfil permite cambiar nombre, correo y biografía. **¿Olvidaste tu contraseña?** permite restablecerla localmente usando el correo registrado y guardando la nueva contraseña en `users.json`; como no hay conexión externa, no se envían correos.
+
 Para otra computadora, copia la carpeta del proyecto con sus archivos JSON y vuelve a seleccionar esa carpeta en el navegador.

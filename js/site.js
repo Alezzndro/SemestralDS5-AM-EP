@@ -55,7 +55,10 @@
   const message = text => { const target = document.querySelector('#form-message'); if (target) target.textContent = text; };
   const route = () => (location.hash.slice(1) || 'home').split('/');
   function renderHome() {
-    const postItems = [...posts].sort((a,b) => b.createdAt.localeCompare(a.createdAt)).map(post => `<li class="topic-item"><div><h3><a href="#post/${encodeURIComponent(post.id)}">${escapeHtml(post.title)}</a></h3><div class="topic-meta">${escapeHtml(post.category)} · por ${escapeHtml(post.author)} · ${date(post.createdAt)}</div></div></li>`).join('');
+    const postItems = [...posts].sort((a,b) => b.createdAt.localeCompare(a.createdAt)).map(post => {
+      const author = users.find(item => item.id === post.authorId)?.username || post.author;
+      return `<li class="topic-item"><div><h3><a href="#post/${encodeURIComponent(post.id)}">${escapeHtml(post.title)}</a></h3><div class="topic-meta">${escapeHtml(post.category)} · por ${escapeHtml(author)} · ${date(post.createdAt)}</div></div></li>`;
+    }).join('');
     const categoryItems = categories.map(cat => `<li class="category-item"><h3><a href="#category/${encodeURIComponent(cat.id)}">${escapeHtml(cat.name)}</a></h3><p>${escapeHtml(cat.description)}</p><div class="category-meta">${posts.filter(p => p.categoryId === cat.id).length} temas</div></li>`).join('');
     view().innerHTML = `<main class="page-shell"><div class="layout"><div class="content-column"><section class="panel"><h1>Foro Nexo Tech</h1><p class="intro">Un espacio tranquilo para preguntar, compartir experiencias y aprender sobre tecnología.</p><p><a class="button" href="#new">Crear nuevo tema</a></p></section><section class="panel"><h2 class="section-heading">Categorías</h2><ul class="category-list">${categoryItems}</ul>${user ? '<p><a class="button" href="#new-category">Crear categoría</a></p>' : ''}</section><section class="panel"><h2 class="section-heading">Temas recientes</h2>${postItems ? `<ul class="topic-list">${postItems}</ul>` : '<p>Aún no hay publicaciones. ¡Comparte el primer tema!</p>'}</section></div><aside class="sidebar"><section class="sidebar-card"><h2>Sobre la comunidad</h2><p>Nexo Tech es un espacio para conversar y aprender sobre tecnología.</p><p class="small">Explora temas de hardware, software y gaming.</p></section></aside></div></main>`;
   }
@@ -70,9 +73,11 @@
     if (!post) { view().innerHTML = '<main class="page-shell"><section class="panel"><h1>No se encontró la publicación.</h1><a href="#home">Volver al foro</a></section></main>'; return; }
     post.comments ||= [];
     const actions = user && user.id === post.authorId ? `<div class="form-actions"><a class="button" href="#edit/${encodeURIComponent(post.id)}">Editar</a><button id="delete-post" type="button">Eliminar</button></div>` : '';
-    const author = post.authorId ? `<a href="#profile/${encodeURIComponent(post.authorId)}">${escapeHtml(post.author)}</a>` : escapeHtml(post.author);
+    const postAuthor = users.find(item => item.id === post.authorId)?.username || post.author;
+    const author = post.authorId ? `<a href="#profile/${encodeURIComponent(post.authorId)}">${escapeHtml(postAuthor)}</a>` : escapeHtml(postAuthor);
     const comments = post.comments.map(comment => {
-      const name = comment.authorId ? `<a href="#profile/${encodeURIComponent(comment.authorId)}">${escapeHtml(comment.author)}</a>` : escapeHtml(comment.author || 'Invitado');
+      const commentAuthor = users.find(item => item.id === comment.authorId)?.username || comment.author || 'Invitado';
+      const name = comment.authorId ? `<a href="#profile/${encodeURIComponent(comment.authorId)}">${escapeHtml(commentAuthor)}</a>` : escapeHtml(commentAuthor);
       return `<article class="comment"><p class="meta">${name} · ${date(comment.createdAt)}</p><div class="post-content">${escapeHtml(comment.content)}</div></article>`;
     }).join('');
     const commentForm = `<section class="comments-section"><h2>Comentarios <span class="comment-count">${post.comments.length}</span></h2>${comments || '<p class="comments-empty">Todavía no hay respuestas. Puedes iniciar la conversación.</p>'}<form id="comment-form" class="comment-form"><div class="comment-form-heading"><div><h3>Deja tu comentario</h3><p>Comparte una respuesta útil y respetuosa.</p></div>${user ? `<a class="comment-user-pill" href="#profile/me">Comentando como <strong>${escapeHtml(user.username)}</strong></a>` : '<span class="comment-user-pill">Comentario público</span>'}</div>${user ? '' : '<div><label for="comment-author">Nombre <span>(opcional)</span></label><input id="comment-author" name="author" maxlength="40" placeholder="Invitado"></div>'}<div><label for="comment-content">Tu comentario</label><textarea id="comment-content" name="content" required maxlength="3000" placeholder="Escribe aquí tu respuesta..."></textarea></div><div class="comment-submit-row"><p id="comment-message" role="status"></p><button type="submit">Enviar comentario</button></div></form></section>`;
@@ -104,11 +109,12 @@
     const authored = posts.filter(post => post.authorId === profileUser.id).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
     const activity = authored.map(post => `<li class="topic-item"><div><h3><a href="#post/${encodeURIComponent(post.id)}">${escapeHtml(post.title)}</a></h3><div class="topic-meta">${escapeHtml(post.category)} · ${date(post.createdAt)}</div></div></li>`).join('');
     const initials = Array.from(profileUser.username).slice(0, 2).join('').toUpperCase();
-    view().innerHTML = `<main class="page-shell"><p class="breadcrumb"><a href="#home">Foro</a> / Perfil</p><section class="panel"><div class="profile-summary"><div class="avatar" aria-label="Avatar textual">${escapeHtml(initials)}</div><div><h1>${escapeHtml(profileUser.username)}</h1><p>Miembro de Nexo Tech</p><dl class="definition-list"><dt>Nombre de usuario</dt><dd>${escapeHtml(profileUser.username)}</dd><dt>Fecha de registro</dt><dd>${profileUser.createdAt ? date(profileUser.createdAt) : 'No disponible'}</dd><dt>Publicaciones</dt><dd>${authored.length}</dd></dl></div></div></section><section class="panel"><h2>Publicaciones de ${escapeHtml(profileUser.username)}</h2>${activity ? `<ul class="topic-list">${activity}</ul>` : '<p>Este usuario todavía no ha publicado temas.</p>'}</section></main>`;
+    const editLink = user?.id === profileUser.id ? '<p><a class="button" href="#edit-profile">Editar perfil</a></p>' : '';
+    view().innerHTML = `<main class="page-shell"><p class="breadcrumb"><a href="#home">Foro</a> / Perfil</p><section class="panel"><div class="profile-summary"><div class="avatar" aria-label="Avatar textual">${escapeHtml(initials)}</div><div><h1>${escapeHtml(profileUser.username)}</h1><p>${escapeHtml(profileUser.biography || 'Miembro de Nexo Tech')}</p><dl class="definition-list"><dt>Nombre de usuario</dt><dd>${escapeHtml(profileUser.username)}</dd><dt>Fecha de registro</dt><dd>${profileUser.createdAt ? date(profileUser.createdAt) : 'No disponible'}</dd><dt>Publicaciones</dt><dd>${authored.length}</dd></dl></div></div>${editLink}</section><section class="panel"><h2>Publicaciones de ${escapeHtml(profileUser.username)}</h2>${activity ? `<ul class="topic-list">${activity}</ul>` : '<p>Este usuario todavía no ha publicado temas.</p>'}</section></main>`;
   }
   function renderAuth(isRegister) {
     const fields = isRegister ? `<div><label for="username">Nombre de usuario</label><input id="username" name="username" required minlength="3" maxlength="30" autocomplete="username"></div><div><label for="email">Correo electrónico</label><input id="email" name="email" type="email" required autocomplete="email"></div><div><label for="password">Contraseña</label><input id="password" name="password" type="password" minlength="8" required autocomplete="new-password"><small>Debe tener al menos 8 caracteres.</small></div><div><label for="confirm">Confirmar contraseña</label><input id="confirm" name="confirm" type="password" minlength="8" required autocomplete="new-password"></div>` : `<div><label for="identity">Usuario o correo electrónico</label><input id="identity" name="identity" required autocomplete="username"></div><div><label for="password">Contraseña</label><input id="password" name="password" type="password" required autocomplete="current-password"></div>`;
-    view().innerHTML = `<main class="page-shell"><section class="panel form-panel"><h1>${isRegister ? 'Crear una cuenta' : 'Ingresar'}</h1><p id="form-message" role="status"></p><form id="auth-form">${fields}<div class="form-actions"><button type="submit">${isRegister ? 'Crear cuenta' : 'Ingresar'}</button></div></form><p>${isRegister ? '¿Ya tienes cuenta? <a href="#login">Ingresa.</a>' : '¿No tienes cuenta? <a href="#register">Regístrate.</a>'}</p></section></main>`;
+    view().innerHTML = `<main class="page-shell"><section class="panel form-panel"><h1>${isRegister ? 'Crear una cuenta' : 'Ingresar'}</h1><p id="form-message" role="status"></p><form id="auth-form">${fields}<div class="form-actions"><button type="submit">${isRegister ? 'Crear cuenta' : 'Ingresar'}</button></div></form><p>${isRegister ? '¿Ya tienes cuenta? <a href="#login">Ingresa.</a>' : '¿No tienes cuenta? <a href="#register">Regístrate.</a>'}</p>${isRegister ? '' : '<p><a href="#recover">¿Olvidaste tu contraseña?</a></p>'}</section></main>`;
     document.querySelector('#auth-form').addEventListener('submit', async event => {
       event.preventDefault(); const form = event.currentTarget; message('');
       try {
@@ -117,10 +123,11 @@
           if (password !== form.elements.confirm.value) throw new Error('Las contraseñas no coinciden.');
           if (Array.from(username).length < 3 || Array.from(username).length > 30 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8) throw new Error('Revisa los datos ingresados.');
           const existingIndex = users.findIndex(item => item.username.toLowerCase() === username.toLowerCase() || item.email === email);
-          const record = { id: randomId(), username, email, password, createdAt: new Date().toISOString() };
+          const record = { id: randomId(), username, email, password, biography: '', createdAt: new Date().toISOString() };
           if (existingIndex >= 0 && !users[existingIndex].password) {
             record.id = users[existingIndex].id;
             record.createdAt = users[existingIndex].createdAt || record.createdAt;
+            record.biography = users[existingIndex].biography || '';
             users[existingIndex] = record;
           } else if (existingIndex >= 0) throw new Error('Ese usuario o correo ya está registrado.');
           else users.push(record);
@@ -132,6 +139,37 @@
         }
         location.hash = '#home'; render();
       } catch (error) { message(error.message); }
+    });
+  }
+  function renderEditProfile() {
+    if (!user) { location.hash = '#login'; render(); return; }
+    const account = users.find(item => item.id === user.id);
+    if (!account) { location.hash = '#login'; render(); return; }
+    view().innerHTML = `<main class="page-shell"><section class="panel form-panel"><h1>Editar perfil</h1><p id="form-message" role="status"></p><form id="profile-form"><div><label for="profile-name">Nombre visible</label><input id="profile-name" name="username" required minlength="3" maxlength="30" value="${escapeHtml(account.username)}"></div><div><label for="profile-email">Correo electrónico</label><input id="profile-email" name="email" type="email" required value="${escapeHtml(account.email)}"></div><div><label for="profile-bio">Biografía</label><textarea id="profile-bio" name="biography" maxlength="300">${escapeHtml(account.biography || '')}</textarea></div><div class="form-actions"><button type="submit">Guardar cambios</button><a href="#profile/me">Cancelar</a></div></form></section></main>`;
+    document.querySelector('#profile-form').addEventListener('submit', async event => {
+      event.preventDefault(); const form = event.currentTarget;
+      const username = form.elements.username.value.trim(), email = form.elements.email.value.trim().toLowerCase();
+      if (Array.from(username).length < 3 || Array.from(username).length > 30 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { message('Revisa el nombre y el correo.'); return; }
+      if (users.some(item => item.id !== account.id && (item.username.toLowerCase() === username.toLowerCase() || item.email === email))) { message('Ese nombre o correo ya pertenece a otra cuenta.'); return; }
+      const previous = { username: account.username, email: account.email, biography: account.biography };
+      Object.assign(account, { username, email, biography: form.elements.biography.value.trim() });
+      try {
+        await write('users.json', users); saveSessionUser({ id: account.id, username, email });
+        location.hash = '#profile/me'; render();
+      } catch (error) { Object.assign(account, previous); message(`No se pudo guardar: ${error.message}`); }
+    });
+  }
+  function renderRecovery() {
+    view().innerHTML = '<main class="page-shell"><section class="panel form-panel"><h1>Recuperar contraseña</h1><p>El foro funciona sin correo externo. Ingresa el correo de tu cuenta y establece una nueva contraseña localmente.</p><p id="form-message" role="status"></p><form id="recovery-form"><div><label for="recovery-email">Correo electrónico</label><input id="recovery-email" name="email" type="email" required autocomplete="email"></div><div><label for="recovery-password">Nueva contraseña</label><input id="recovery-password" name="password" type="password" required minlength="8" autocomplete="new-password"></div><div><label for="recovery-confirm">Confirmar nueva contraseña</label><input id="recovery-confirm" name="confirm" type="password" required minlength="8" autocomplete="new-password"></div><div class="form-actions"><button type="submit">Guardar contraseña</button><a href="#login">Volver a ingresar</a></div></form></section></main>';
+    document.querySelector('#recovery-form').addEventListener('submit', async event => {
+      event.preventDefault(); const form = event.currentTarget, email = form.elements.email.value.trim().toLowerCase();
+      if (form.elements.password.value !== form.elements.confirm.value) { message('Las contraseñas no coinciden.'); return; }
+      const account = users.find(item => item.email === email);
+      if (!account) { message('No encontramos una cuenta con ese correo.'); return; }
+      const previousPassword = account.password;
+      account.password = form.elements.password.value;
+      try { await write('users.json', users); view().innerHTML = '<main class="page-shell"><section class="panel"><h1>Contraseña actualizada</h1><p>Ya puedes ingresar con tu nueva contraseña.</p><a class="button" href="#login">Ingresar</a></section></main>'; }
+      catch (error) { account.password = previousPassword; message(`No se pudo actualizar: ${error.message}`); }
     });
   }
   function renderEditor(editId) {
@@ -174,6 +212,8 @@
     else if (page === 'login') renderAuth(false);
     else if (page === 'new') renderEditor(null);
     else if (page === 'edit') renderEditor(decodeURIComponent(id || ''));
+    else if (page === 'edit-profile') renderEditProfile();
+    else if (page === 'recover') renderRecovery();
     else if (page === 'new-category') renderCategoryEditor();
     else { location.hash = '#home'; renderHome(); }
   }
